@@ -7,7 +7,6 @@
     import { Chess } from 'chess.js';
     import { handlemovelist,handlemovelistPv } from './engine/logic.js';
     import stats from './engine/stats.js';
-    import { createProxyMiddleware } from 'http-proxy-middleware';
     import { heavyLimiter } from './ratelimiter.js';
 
     //import dotenv from 'dotenv'
@@ -720,24 +719,15 @@ app.post("/gradePvMove", async (req, res) => {
     }); */
 
 
-    if (process.env.NODE_ENV !== 'production') {
-  app.use(
-    '/',
-    createProxyMiddleware({
-      target: 'http://localhost:3000',
-      changeOrigin: true,
-      ws: true,
-    })
-  );
-}
-else{
-    app.use(express.static(path.join(__dirname, '../build')));
-    
+app.use(express.static(path.join(__dirname, '../build')));
+
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, '../build', 'index.html'));
 });
 
-}
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});
 
 
     app.listen(PORT, () => {
